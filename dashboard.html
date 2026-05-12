@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-dot"></div>
+      <span class="topbar-title">Inventory System</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-timestamp" id="clock"></span>
+      <button id="logoutBtn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <div class="dashboard-body">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-section-label">Menu</div>
+      <a class="sidebar-item active" onclick="showSection('inventory')" data-section="inventory">
+        <span class="sidebar-icon">▦</span> Inventory
+      </a>
+      <a class="sidebar-item" onclick="showSection('tasks')" data-section="tasks">
+        <span class="sidebar-icon">✓</span> Tasks
+      </a>
+      <a class="sidebar-item" onclick="showSection('staffs')" data-section="staffs">
+        <span class="sidebar-icon">◎</span> Staffs
+      </a>
+      <a class="sidebar-item" onclick="showSection('tools')" data-section="tools">
+        <span class="sidebar-icon">⚙</span> Tools
+      </a>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">History</div>
+      <a class="sidebar-item" onclick="showSection('records')" data-section="records">
+        <span class="sidebar-icon">◷</span> Records
+        <span class="sidebar-badge" id="recordsBadge">0</span>
+      </a>
+    </nav>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+
+      <!-- INVENTORY SECTION -->
+      <div class="section" id="section-inventory">
+        <div class="section-heading">Inventory</div>
+
+        <div class="stats-row">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Items</div>
+            <div class="stat-value" id="statTotal">0</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">In Stock</div>
+            <div class="stat-value" id="statInStock">0</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value" id="statLow">0</div>
+          </div>
+        </div>
+
+        <div class="panels">
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">Add Item</span></div>
+            <div class="panel-body">
+              <div class="form-group">
+                <label for="itemName">Item name</label>
+                <input id="itemName" type="text" placeholder="e.g. Steel Bolt M8">
+              </div>
+              <div class="form-group">
+                <label for="itemQty">Quantity</label>
+                <input id="itemQty" type="number" placeholder="0" min="0">
+              </div>
+              <button id="addBtn" onclick="addItem()">+ Add to Inventory</button>
+              <p id="addMessage"></p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Inventory List</span>
+              <div class="list-controls">
+                <input class="search-input" id="searchInput" type="text" placeholder="Search…" oninput="filterList()">
+              </div>
+            </div>
+            <div class="panel-body" style="padding: 0;">
+              <div id="list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASKS SECTION -->
+      <div class="section hidden" id="section-tasks">
+        <div class="section-heading">Tasks</div>
+
+        <div class="stats-row">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-value" id="taskStatTotal">0</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="taskStatDone">0</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Overdue</div>
+            <div class="stat-value" id="taskStatOverdue">0</div>
+          </div>
+        </div>
+
+        <div class="panels">
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="taskFormTitle">Add Task</span>
+            </div>
+            <div class="panel-body">
+              <input type="hidden" id="editTaskId">
+              <div class="form-group">
+                <label for="taskTitle">Title</label>
+                <input id="taskTitle" type="text" placeholder="e.g. Restock shelves">
+              </div>
+              <div class="form-group">
+                <label for="taskDue">Due date</label>
+                <input id="taskDue" type="date">
+              </div>
+              <div class="form-group">
+                <label>Assigned staff</label>
+                <div class="staff-select" id="staffSelect" onclick="toggleStaffDropdown()">
+                  <div class="staff-select-tags" id="staffSelectTags">
+                    <span class="staff-select-placeholder" id="staffSelectPlaceholder">Select staff members…</span>
+                  </div>
+                  <span class="staff-select-arrow">▾</span>
+                </div>
+                <div class="staff-dropdown hidden" id="staffDropdown"></div>
+              </div>
+              <div class="form-group">
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <button id="taskSubmitBtn" onclick="submitTask()">+ Add Task</button>
+              <button id="taskCancelBtn" class="btn-ghost hidden" onclick="cancelEditTask()">Cancel</button>
+              <p id="taskMessage"></p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Task List</span>
+              <div class="list-controls">
+                <select class="search-input" id="taskFilter" onchange="renderTasks()">
+                  <option value="all">All</option>
+                  <option value="pending">Pending</option>
+                  <option value="done">Completed</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-body" style="padding: 0;">
+              <div id="taskList"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STAFFS SECTION -->
+      <div class="section hidden" id="section-staffs">
+        <div class="section-heading">Staffs</div>
+
+        <div class="stats-row">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Staff</div>
+            <div class="stat-value" id="staffStatTotal">0</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Active</div>
+            <div class="stat-value" id="staffStatActive">0</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Inactive</div>
+            <div class="stat-value" id="staffStatInactive">0</div>
+          </div>
+        </div>
+
+        <div class="panels">
+
+          <!-- Add / Edit staff form -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="staffFormTitle">Add Staff</span>
+            </div>
+            <div class="panel-body">
+              <input type="hidden" id="editStaffId">
+              <div class="form-group">
+                <label for="staffName">Full name</label>
+                <input id="staffName" type="text" placeholder="e.g. John Doe">
+              </div>
+              <div class="form-group">
+                <label for="staffRole">Role</label>
+                <input id="staffRole" type="text" placeholder="e.g. Warehouse Staff">
+              </div>
+              <div class="form-group">
+                <label for="staffContact">Contact number</label>
+                <input id="staffContact" type="tel" placeholder="e.g. +63 912 345 6789">
+              </div>
+              <div class="form-group">
+                <label for="staffEmail">Email</label>
+                <input id="staffEmail" type="email" placeholder="e.g. john@company.com">
+              </div>
+              <div class="form-group">
+                <label for="staffStatus">Status</label>
+                <select id="staffStatus">
+                  <option value="active" selected>Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <button id="staffSubmitBtn" onclick="submitStaff()">+ Add Staff</button>
+              <button id="staffCancelBtn" class="btn-ghost hidden" onclick="cancelEditStaff()">Cancel</button>
+              <p id="staffMessage"></p>
+            </div>
+          </div>
+
+          <!-- Staff list -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Staff List</span>
+              <div class="list-controls">
+                <select class="search-input" id="staffFilter" onchange="renderStaffs()">
+                  <option value="all">All</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-body" style="padding: 0;">
+              <div id="staffList"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Assigned tasks modal -->
+        <div class="staff-modal hidden" id="staffTasksModal">
+          <div class="staff-modal-card">
+            <div class="staff-modal-header">
+              <span class="panel-title" id="staffTasksTitle">Assigned Tasks</span>
+              <button class="action-btn" onclick="closeStaffTasks()">&#10005;</button>
+            </div>
+            <div id="staffTasksList" class="staff-modal-body"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TOOLS SECTION -->
+<div class="section hidden" id="section-tools">
+  <div class="section-heading">Tools</div>
+ 
+  <div class="stats-row">
+    <div class="stat-card accent">
+      <div class="stat-label">Total Tools</div>
+      <div class="stat-value" id="toolStatTotal">0</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Available</div>
+      <div class="stat-value" id="toolStatAvailable">0</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-label">Borrowed</div>
+      <div class="stat-value" id="toolStatBorrowed">0</div>
+    </div>
+  </div>
+ 
+  <!-- Add / Edit + Tool List -->
+  <div class="panels" style="margin-bottom: 1.5rem;">
+ 
+    <!-- Form panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title" id="toolFormTitle">Add Tool</span>
+      </div>
+      <div class="panel-body">
+        <input type="hidden" id="editToolId">
+        <div class="form-group">
+          <label for="toolName">Tool name</label>
+          <input id="toolName" type="text" placeholder="e.g. Electric Drill">
+        </div>
+        <div class="form-group">
+  <label for="toolCategory">Category</label>
+  <select id="toolCategory">
+    <option value="">Select a category…</option>
+    <option value="Network Tools">Network Tools</option>
+    <option value="Cables & Connectors">Cables &amp; Connectors</option>
+    <option value="Electrical Tools">Electrical Tools</option>
+    <option value="Hand Tools">Hand Tools</option>
+    <option value="Power Tools">Power Tools</option>
+    <option value="Cleaning & Maintenance">Cleaning &amp; Maintenance</option>
+    <option value="Hardware & Fasteners">Hardware &amp; Fasteners</option>
+    <option value="Safety Equipment">Safety Equipment</option>
+  </select>
+</div>
+        <div class="form-group">
+            <label for="toolQty">Quantity</label>
+  <input id="toolQty" type="number" placeholder="e.g. 3" min="0">
+          <label for="toolCondition">Condition</label>
+          <select id="toolCondition">
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+          </select>
+        </div>
+        <button id="toolSubmitBtn" onclick="submitTool()">+ Add Tool</button>
+        <button id="toolCancelBtn" class="btn-ghost hidden" onclick="cancelEditTool()">Cancel</button>
+        <p id="toolMessage"></p>
+      </div>
+    </div>
+ 
+    <!-- Tool list panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Tool List</span>
+        <div class="list-controls">
+          <input class="search-input" id="toolSearch" type="text" placeholder="Search…" oninput="renderTools()" style="width:110px;">
+          <select class="search-input" id="toolFilter" onchange="renderTools()" style="width:120px;">
+            <option value="all">All</option>
+            <option value="available">Available</option>
+            <option value="borrowed">Borrowed</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body" style="padding: 0;">
+        <div id="toolCardList"></div>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <!-- History log -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Borrow / Return History</span>
+      <div class="list-controls">
+        <select class="search-input" id="historyFilter" onchange="renderToolHistory()" style="width:130px;">
+          <option value="all">All</option>
+          <option value="borrowed">Borrowed</option>
+          <option value="returned">Returned</option>
+        </select>
+      </div>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      <div id="toolHistoryList"></div>
+    </div>
+  </div>
+ 
+</div>
+
+      <!-- RECORDS SECTION -->
+      <div class="section hidden" id="section-records">
+        <div class="section-heading">Records</div>
+
+        <div class="stats-row">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Records</div>
+            <div class="stat-value" id="recStatTotal">0</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="recStatDone">0</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Deleted</div>
+            <div class="stat-value" id="recStatDeleted">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">All Task Records</span>
+            <div class="list-controls">
+              <select class="search-input" id="recordsFilter" onchange="renderRecords()">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="done">Completed</option>
+                <option value="deleted">Deleted</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body" style="padding: 0;">
+            <div id="recordsList"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  
+
+  <script>
+    // Live clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) +
+        ' · ' +
+        now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Section switcher
+    window.showSection = function(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('section-' + name).classList.remove('hidden');
+      document.querySelectorAll('.sidebar-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.section === name);
+      });
+    };
+
+    // Stat card updater — call this from inventory.js whenever list changes
+    // expects window._inventoryItems = [{ name, qty }, ...]
+    window.updateStats = function(items = []) {
+      document.getElementById('statTotal').textContent   = items.length;
+      document.getElementById('statInStock').textContent = items.filter(i => i.qty > 5).length;
+      document.getElementById('statLow').textContent     = items.filter(i => i.qty <= 5 && i.qty > 0).length;
+    };
+
+    // Simple filter helper — wraps the list element visibility
+    window.filterList = function() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.inventory-table tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    };
+
+    // Qty badge class helper — export for use in inventory.js
+    window.qtyClass = function(qty) {
+      if (qty > 10) return 'high';
+      if (qty > 5)  return 'mid';
+      return 'low';
+    };
+  </script>
+<div class="staff-modal hidden" id="borrowModal">
+  <div class="staff-modal-card">
+    <div class="staff-modal-header">
+      <span class="panel-title">Borrow Tool</span>
+      <button class="action-btn" onclick="closeBorrowModal()">&#10005;</button>
+    </div>
+    <div class="staff-modal-body" style="padding: 1.25rem;">
+      <p style="font-size:15px; color:var(--text-primary); margin-bottom:1.25rem;">
+        Borrowing: <strong id="borrowModalToolName" style="color:var(--accent)"></strong>
+      </p>
+      <div class="form-group">
+        <label for="borrowStaffSelect">Assign to staff</label>
+        <select id="borrowStaffSelect">
+          <option value="">Select staff member…</option>
+        </select>
+      </div>
+      <button onclick="confirmBorrow()" style="width:100%;height:40px;background:var(--accent);color:#1a1710;border:none;border-radius:var(--radius);font-family:var(--font-mono);font-size:13px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;margin-top:0.5rem;">
+        Confirm Borrow
+      </button>
+      <p id="borrowModalMsg" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:12px;text-align:center;min-height:16px;"></p>
+    </div>
+  </div>
+</div>
+  <script type="module" src="tools.js"></script>
+  <script type="module" src="inventory.js"></script>
+  <script type="module" src="tasks.js"></script>
+  <script type="module" src="records.js"></script>
+  <script type="module" src="staffs.js"></script>
+
+</body>
+</html>
